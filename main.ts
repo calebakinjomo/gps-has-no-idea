@@ -17,14 +17,18 @@ const ENTRY =
 // The gate scorer gives Valid 0 to an entry outside 1-200 characters,
 // more than one line, or only whitespace — fail loudly instead of
 // silently writing an invalid entry.
+// The gate counts characters, not UTF-16 code units, so measure the
+// entry in code points: String.length would under-report a line with
+// astral characters and could let an over-long entry through.
+const entryLength = [...ENTRY].length;
 if (
-  ENTRY.length < 1 ||
-  ENTRY.length > 200 ||
+  entryLength < 1 ||
+  entryLength > 200 ||
   ENTRY.includes('\n') ||
   ENTRY.trim().length === 0
 ) {
   throw new Error(
-    `Invalid entry: must be a single line of 1-200 characters (got ${ENTRY.length}).`,
+    `Invalid entry: must be a single line of 1-200 characters (got ${entryLength}).`,
   );
 }
 
